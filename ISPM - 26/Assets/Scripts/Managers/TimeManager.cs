@@ -29,5 +29,7 @@ namespace Managers
                 timePassed += Time.deltaTime;
             }
         }
+
+        public void ResetTimer() => timePassed = 0f;
     }
 }

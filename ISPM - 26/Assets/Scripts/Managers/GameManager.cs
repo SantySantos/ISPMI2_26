@@ -139,10 +139,46 @@ namespace Managers
         public void GameOver()
         {
             gameState = GameState.GameOver;
+
+            if (TimeManager.Instance != null)
+                TimeManager.Instance.isGameRunning = false; // stops timePassed
+
+            Time.timeScale = 0f; // freezes physics and time-based movement
+
             Debug.Log("Game Over");
 
-            //handle game over here
-            
+        }
+
+        public void StartRun(GameObject newPlayer)
+        {
+            elapsedTime = 0f;
+            ObstaclesTaken = 0;
+            DamageDealt = 0f;
+            currentScore = 0;
+
+            Time.timeScale = 1f;
+            gameState = GameState.Playing;
+
+            if (TimeManager.Instance != null)
+            {
+                TimeManager.Instance.ResetTimer();
+                TimeManager.Instance.isGameRunning = true;
+            }
+
+            BindPlayer(newPlayer);
+        }
+
+        private void BindPlayer(GameObject newPlayer)
+        {
+            HPSystemComponent health = newPlayer.GetComponent<HPSystemComponent>();
+            if (health == null) return;
+
+            if (playerHealth != null)
+                playerHealth.OnDeath -= GameOver;
+
+            player = newPlayer;
+            playerHealth = health;
+            playerHealth.OnDeath += GameOver;
         }
     }
 }
